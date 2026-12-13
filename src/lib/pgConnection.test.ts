@@ -54,7 +54,7 @@ describe("pg connection ssl", () => {
 
   it("still encrypts a Supabase URL that has no sslmode", () => {
     const url =
-      "postgresql://postgres.ugtwqpfqnvbdcgvkftht:secret@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres";
+      "postgresql://postgres.ugtwqpfqnvbdcgvkftht:secret@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres";
     const config = pgConnectionConfig(url);
     assert.equal(config.connectionString, url);
     assert.deepEqual(config.ssl, { rejectUnauthorized: false });

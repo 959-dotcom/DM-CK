@@ -11,25 +11,23 @@ import {
 } from "./dmckSchema.mjs";
 
 const SINGAPORE_REF = "ugtwqpfqnvbdcgvkftht";
-const PREVIOUS_HUB_REF = "aozoakeghslgnhdegdyr";
 const DIRECT = `postgresql://postgres:secret@db.${HUB_PROJECT_REF}.supabase.co:5432/postgres`;
 const POOLER = `postgresql://postgres.${HUB_PROJECT_REF}:secret@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require`;
 const SINGAPORE_DIRECT = `postgresql://postgres:secret@db.${SINGAPORE_REF}.supabase.co:5432/postgres?sslmode=require`;
 const SINGAPORE_POOLER = `postgresql://postgres.${SINGAPORE_REF}:secret@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require`;
-const PREVIOUS_HUB_POOLER = `postgresql://postgres.${PREVIOUS_HUB_REF}:secret@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require`;
 
 describe("hub project detection", () => {
   it("matches the Singapore hub direct host and the pooler user", () => {
     assert.equal(DMCK_SCHEMA, "dmck");
     assert.equal(HUB_PROJECT_REF, SINGAPORE_REF);
-    assert.ok(HUB_PROJECT_REFS.includes(SINGAPORE_REF));
-    assert.ok(HUB_PROJECT_REFS.includes(PREVIOUS_HUB_REF));
+    assert.deepEqual([...HUB_PROJECT_REFS], [SINGAPORE_REF]);
     assert.equal(isHubProjectDatabaseUrl(DIRECT), true);
     assert.equal(isHubProjectDatabaseUrl(POOLER), true);
     assert.equal(isHubProjectDatabaseUrl(`  ${DIRECT}  `), true);
+    assert.equal(schemaForDatabaseUrl(DIRECT), "dmck");
+    assert.equal(schemaForDatabaseUrl(POOLER), "dmck");
     assert.equal(schemaForDatabaseUrl(SINGAPORE_DIRECT), "dmck");
     assert.equal(schemaForDatabaseUrl(SINGAPORE_POOLER), "dmck");
-    assert.equal(schemaForDatabaseUrl(PREVIOUS_HUB_POOLER), "dmck");
   });
 
   it("leaves every other database on public", () => {
@@ -39,7 +37,7 @@ describe("hub project detection", () => {
     assert.equal(schemaForDatabaseUrl(""), "public");
     assert.equal(schemaForDatabaseUrl(undefined), "public");
     assert.equal(
-      schemaForDatabaseUrl("postgresql://postgres:secret@db.fahkknzinragbeizymny.supabase.co:5432/postgres"),
+      schemaForDatabaseUrl("postgresql://postgres:secret@db.notahubprojectref000.supabase.co:5432/postgres"),
       "public",
     );
     assert.equal(

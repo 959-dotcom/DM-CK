@@ -2,12 +2,11 @@
 export const HUB_PROJECT_REF = "ugtwqpfqnvbdcgvkftht";
 
 /**
- * Hub projects whose DM-CK tables live in schema dmck.
- * The previous hub stays listed so a leftover URL is never migrated in public.
+ * Hub project whose DM-CK tables live in schema dmck.
+ * Only the Singapore hub (ap-southeast-1, pooler user postgres.ugtwqpfqnvbdcgvkftht).
  */
 export const HUB_PROJECT_REFS = Object.freeze([
   "ugtwqpfqnvbdcgvkftht",
-  "aozoakeghslgnhdegdyr",
 ]);
 
 /** DM-CK tables live here. Hub tables stay in public. */
