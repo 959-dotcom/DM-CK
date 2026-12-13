@@ -1,10 +1,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
-import { isHubProjectDatabaseUrl } from "../src/lib/dmckSchema.mjs";
+import { DMCK_SCHEMA, schemaForDatabaseUrl } from "../src/lib/dmckSchema.mjs";
+import { pgConnectionConfig } from "../src/lib/pgConnection.mjs";
 
 const url = process.env.DATABASE_URL?.trim() ?? "";
 const unpooled = process.env.DATABASE_URL_UNPOOLED?.trim() ?? "";
-if (isHubProjectDatabaseUrl(url) || isHubProjectDatabaseUrl(unpooled)) {
+if (schemaForDatabaseUrl(url) === DMCK_SCHEMA || schemaForDatabaseUrl(unpooled) === DMCK_SCHEMA) {
   console.log("migrate: Hub project detected. This script does not apply SQL there.");
   console.log("migrate: Paste migrations/hub/dmck_schema.sql once in the Hub SQL editor.");
   console.log("migrate: That file does not create users and does not alter public hub tables.");
@@ -19,9 +20,9 @@ if (url === "" || files.length === 0) {
 }
 // The session lock needs a direct connection: DATABASE_URL may go through a
 // transaction pooler, which would keep the lock after this script exits.
-const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
-});
+const client = new pg.Client(
+  pgConnectionConfig(process.env.DATABASE_URL_UNPOOLED?.trim() || url),
+);
 await client.connect();
 try {
   await client.query("set lock_timeout = '60s'");

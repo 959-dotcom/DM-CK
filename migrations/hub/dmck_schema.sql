@@ -1,6 +1,8 @@
--- DM-CK schema on the Hub Supabase project aozoakeghslgnhdegdyr.
+-- DM-CK schema on the Hub Supabase projects.
+-- Current Singapore hub: ugtwqpfqnvbdcgvkftht
+-- Previous hub (same dmck schema): aozoakeghslgnhdegdyr
 -- Paste this file once in the Hub SQL editor:
--- https://supabase.com/dashboard/project/aozoakeghslgnhdegdyr/sql/new
+-- https://supabase.com/dashboard/project/ugtwqpfqnvbdcgvkftht/sql/new
 --
 -- Creates schema dmck and the DM-CK tables only.
 -- Does not alter public hub tables.

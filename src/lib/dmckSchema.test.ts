@@ -2,26 +2,51 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { DMCK_SCHEMA, HUB_PROJECT_REF, isHubProjectDatabaseUrl } from "./dmckSchema.mjs";
+import {
+  DMCK_SCHEMA,
+  HUB_PROJECT_REF,
+  HUB_PROJECT_REFS,
+  isHubProjectDatabaseUrl,
+  schemaForDatabaseUrl,
+} from "./dmckSchema.mjs";
 
+const SINGAPORE_REF = "ugtwqpfqnvbdcgvkftht";
+const PREVIOUS_HUB_REF = "aozoakeghslgnhdegdyr";
 const DIRECT = `postgresql://postgres:secret@db.${HUB_PROJECT_REF}.supabase.co:5432/postgres`;
-const POOLER = `postgresql://postgres.${HUB_PROJECT_REF}:secret@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres`;
+const POOLER = `postgresql://postgres.${HUB_PROJECT_REF}:secret@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require`;
+const SINGAPORE_DIRECT = `postgresql://postgres:secret@db.${SINGAPORE_REF}.supabase.co:5432/postgres?sslmode=require`;
+const SINGAPORE_POOLER = `postgresql://postgres.${SINGAPORE_REF}:secret@aws-1-ap-southeast-1.pooler.supabase.com:6543/postgres?sslmode=require`;
+const PREVIOUS_HUB_POOLER = `postgresql://postgres.${PREVIOUS_HUB_REF}:secret@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require`;
 
 describe("hub project detection", () => {
-  it("matches the hub direct host and the pooler user", () => {
+  it("matches the Singapore hub direct host and the pooler user", () => {
     assert.equal(DMCK_SCHEMA, "dmck");
+    assert.equal(HUB_PROJECT_REF, SINGAPORE_REF);
+    assert.ok(HUB_PROJECT_REFS.includes(SINGAPORE_REF));
+    assert.ok(HUB_PROJECT_REFS.includes(PREVIOUS_HUB_REF));
     assert.equal(isHubProjectDatabaseUrl(DIRECT), true);
     assert.equal(isHubProjectDatabaseUrl(POOLER), true);
     assert.equal(isHubProjectDatabaseUrl(`  ${DIRECT}  `), true);
+    assert.equal(schemaForDatabaseUrl(SINGAPORE_DIRECT), "dmck");
+    assert.equal(schemaForDatabaseUrl(SINGAPORE_POOLER), "dmck");
+    assert.equal(schemaForDatabaseUrl(PREVIOUS_HUB_POOLER), "dmck");
   });
 
   it("leaves every other database on public", () => {
     assert.equal(isHubProjectDatabaseUrl(""), false);
     assert.equal(isHubProjectDatabaseUrl("   "), false);
     assert.equal(isHubProjectDatabaseUrl(undefined), false);
+    assert.equal(schemaForDatabaseUrl(""), "public");
+    assert.equal(schemaForDatabaseUrl(undefined), "public");
     assert.equal(
-      isHubProjectDatabaseUrl("postgresql://postgres:secret@db.fahkknzinragbeizymny.supabase.co:5432/postgres"),
-      false,
+      schemaForDatabaseUrl("postgresql://postgres:secret@db.fahkknzinragbeizymny.supabase.co:5432/postgres"),
+      "public",
+    );
+    assert.equal(
+      schemaForDatabaseUrl(
+        "postgresql://postgres.ugtwqpfqnvbdcgvkfthu:secret@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres",
+      ),
+      "public",
     );
     assert.equal(
       isHubProjectDatabaseUrl("postgresql://spin:secret@ep-old-dmck.example.com:5432/spinlytics"),
