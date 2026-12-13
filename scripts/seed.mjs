@@ -10,10 +10,11 @@
 import { randomBytes } from "node:crypto";
 import pg from "pg";
 import bcrypt from "bcryptjs";
-import { isHubProjectDatabaseUrl } from "../src/lib/dmckSchema.mjs";
+import { DMCK_SCHEMA, schemaForDatabaseUrl } from "../src/lib/dmckSchema.mjs";
+import { pgConnectionConfig } from "../src/lib/pgConnection.mjs";
 
 const url = process.env.DATABASE_URL?.trim() ?? "";
-if (isHubProjectDatabaseUrl(url)) {
+if (schemaForDatabaseUrl(url) === DMCK_SCHEMA) {
   console.log("seed: Hub project detected. Refusing to create users.");
   console.log("seed: Plan rows are in migrations/hub/dmck_schema.sql. Accounts stay empty.");
   process.exit(0);
@@ -33,7 +34,7 @@ const PROD_ADMIN_EMAIL = "admin@db357.com";
 const PROD_ADMIN_HASH =
   "$2b$10$Kl9DxMlmqQauNQaoZt/I/uVwzGfgJ.BbGjSlaNjTBICiZvCheo5W.";
 
-const client = new pg.Client({ connectionString: url });
+const client = new pg.Client(pgConnectionConfig(url));
 await client.connect();
 
 try {

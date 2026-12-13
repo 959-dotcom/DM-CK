@@ -2,10 +2,11 @@ import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
-import { DMCK_SCHEMA, isHubProjectDatabaseUrl } from "./dmckSchema.mjs";
+import { DMCK_SCHEMA, schemaForDatabaseUrl } from "./dmckSchema.mjs";
+import { pgConnectionConfig } from "./pgConnection.mjs";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-const useDmckSchema = isHubProjectDatabaseUrl(databaseUrl);
+const useDmckSchema = schemaForDatabaseUrl(databaseUrl) === DMCK_SCHEMA;
 
 /** `dmck` on the Hub project. `public` on the previous database and local PGlite. */
 export function databaseSchema(): "dmck" | "public" {
@@ -26,7 +27,7 @@ export async function sql<T = Record<string, unknown>>(
 ): Promise<T[]> {
   if (databaseUrl !== "") {
     g.__spinPool ??= new pg.Pool({
-      connectionString: databaseUrl,
+      ...pgConnectionConfig(databaseUrl),
       max: 5,
       options: useDmckSchema ? `-c search_path=${DMCK_SCHEMA}` : undefined,
     });
