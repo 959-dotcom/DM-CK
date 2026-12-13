@@ -1,6 +1,5 @@
--- DM-CK schema on the Hub Supabase projects.
--- Current Singapore hub: ugtwqpfqnvbdcgvkftht
--- Previous hub (same dmck schema): aozoakeghslgnhdegdyr
+-- DM-CK schema on the Singapore Hub Supabase project.
+-- Project ref: ugtwqpfqnvbdcgvkftht (ap-southeast-1, pooler user postgres.ugtwqpfqnvbdcgvkftht)
 -- Paste this file once in the Hub SQL editor:
 -- https://supabase.com/dashboard/project/ugtwqpfqnvbdcgvkftht/sql/new
 --
